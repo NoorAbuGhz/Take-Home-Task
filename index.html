@@ -9,22 +9,18 @@
 <h4>Reply</h4>
 <pre id="out"></pre>
 
+
 <script>
 async function send() {
-  raw.textContent = out.textContent = "";
   const url = "/v1/chat/completions";
   const body = JSON.stringify({ model: "mesh-small", stream: true, messages: [{ role: "user", content: msg.value }] });
   const headers = { "Content-Type": "application/json", "Authorization": "Bearer " + key.value };
 
-  req.textContent = "POST " + location.origin + url + "\nAuthorization: " + headers.Authorization + "\nContent-Type: application/json\n" + body;
+  req.textContent = `POST ${location.origin}${url}\nAuthorization: ${headers.Authorization}\nContent-Type: application/json\n${body}`;
+  out.textContent = "";
 
   const res = await fetch(url, { method: "POST", headers, body });
-  if (!res.ok) {
-    const text = await res.text();
-    raw.textContent = res.status + "\n" + text;
-    out.textContent = JSON.parse(text).error.message;
-    return;
-  }
+  raw.textContent = res.status + "\n";
 
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
